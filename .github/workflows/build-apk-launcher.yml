@@ -1,0 +1,24 @@
+# GitHub Actions: builds the Android APK from PortMeridian-Launcher.zip in the repository root.
+name: Build Launcher APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: unzip -o PortMeridian-Launcher.zip
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.9"
+      - run: gradle -p PortMeridianLauncher assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v5
+        with:
+          name: PortMeridian-Launcher-apk
+          path: PortMeridianLauncher/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
